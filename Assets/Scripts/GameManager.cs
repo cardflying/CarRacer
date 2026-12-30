@@ -27,6 +27,10 @@ public class GameManager : MonoBehaviour
     private Control control;
     [SerializeField]
     private ParticleSystem boostEffect;
+    [SerializeField]
+    private GameObject StartPoint;
+    [SerializeField]
+    private Material traficLightMaterial;
 
     [SerializeField]
     private UIManager uiManager;
@@ -72,6 +76,9 @@ public class GameManager : MonoBehaviour
         carIndex = 0;
         boostUsed = false;
 
+        traficLightMaterial.color = Color.red;
+        StartPoint.SetActive(true);
+
         foreach (var item in otherCar)
         {
             item.hitAction += SlowSpeed;
@@ -93,7 +100,8 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator StartGame()
     {
-        yield return new WaitForSeconds(3);
+        yield return StartCoroutine(TrafficLightStart());
+        StartCoroutine(HideStartPoint());
 
         otherCar[0].lTDescr = pathSystem.StartPath(leftLine, totalDuration, 1);
         otherCar[1].lTDescr = pathSystem.StartPath(midLine, totalDuration, 1);
@@ -102,6 +110,14 @@ public class GameManager : MonoBehaviour
 
         yield return StartCoroutine(ReadjustSpeed());
     }
+
+    private IEnumerator HideStartPoint()
+    {
+        yield return new WaitForSeconds(10);
+
+        StartPoint.SetActive(false);
+    }
+
 
     private IEnumerator ReadjustSpeed()
     {
@@ -145,5 +161,15 @@ public class GameManager : MonoBehaviour
     private void SlowSpeed(LTDescr lTDescr)
     {
         pathSystem.RetimeMove(lTDescr, 40);
+    }
+
+    private IEnumerator TrafficLightStart()
+    {
+        yield return new WaitForSeconds(1);
+        traficLightMaterial.color = Color.red;
+        yield return new WaitForSeconds(1);
+        traficLightMaterial.color = Color.yellow;
+        yield return new WaitForSeconds(1);
+        traficLightMaterial.color = Color.green;
     }
 }
