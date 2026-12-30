@@ -25,6 +25,8 @@ public class GameManager : MonoBehaviour
 
     [SerializeField]
     private Control control;
+    [SerializeField]
+    private ParticleSystem boostEffect;
 
     [SerializeField]
     private UIManager uiManager;
@@ -34,6 +36,7 @@ public class GameManager : MonoBehaviour
     private int boostAmount;
     private int carIndex;
     private bool readjust = true;
+    private bool boostUsed;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -67,6 +70,7 @@ public class GameManager : MonoBehaviour
         totalDuration = 30;
         boostAmount = 0;
         carIndex = 0;
+        boostUsed = false;
 
         foreach (var item in otherCar)
         {
@@ -117,13 +121,17 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator InitBoostSpeed()
     {
-        if (boostAmount > 0)
+        if (boostAmount > 0 && boostUsed == false)
         {
+            boostUsed = true;
+            boostEffect.Play();
             boostAmount--;
             uiManager.updateBoosterAction(boostAmount);
-            pathSystem.RetimeMove(playerCar.lTDescr, 20);
+            pathSystem.RetimeMove(playerCar.lTDescr, 19);
             yield return new WaitForSeconds(5);
             pathSystem.RetimeMove(playerCar.lTDescr, 30);
+            boostEffect.Stop();
+            boostUsed = false;
         }
         yield return null;
     }
