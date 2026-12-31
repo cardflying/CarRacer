@@ -1,8 +1,18 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
+    public enum state
+    {
+        menu,
+        game,
+        pause
+    }
+
+    private state gameState = state.menu;
+
     [SerializeField]
     private PathSystem pathSystem;
 
@@ -55,6 +65,10 @@ public class GameManager : MonoBehaviour
         }
 
         playerCar.addBoosterAction = AddBooster;
+        uiManager.gameUI.playAction = () => { StartCoroutine(StartGame()); };
+        uiManager.gameUI.pauseAction = PauseGame;
+        uiManager.gameUI.resumeAction = ResumeGame;
+        uiManager.gameUI.exitAction = ExitGame;
 
         foreach (var item in otherCar)
         {
@@ -65,8 +79,6 @@ public class GameManager : MonoBehaviour
 
         uiManager.Init();
         ResetGame();
-        //pathSystem.StartPath(car4);
-        StartCoroutine(StartGame());
     }
 
     public void ResetGame()
@@ -78,6 +90,9 @@ public class GameManager : MonoBehaviour
 
         traficLightMaterial.color = Color.red;
         StartPoint.SetActive(true);
+
+        if (uiManager.prepareAction != null)
+            uiManager.prepareAction("");
 
         foreach (var item in otherCar)
         {
@@ -91,15 +106,30 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
+        gameState = state.pause;
         pathSystem.PausePath();
     }
     public void ResumeGame()
     {
+        gameState = state.game;
         pathSystem.ResumePath();
+    }
+
+    public void ExitGame()
+    {
+        gameState = state.menu;
+        SceneManager.LoadScene("CityMap");
     }
 
     private IEnumerator StartGame()
     {
+        gameState = state.game;
+
+        foreach(var car in otherCar)
+        {
+            car.gameObject.SetActive(true);
+        }
+
         yield return StartCoroutine(TrafficLightStart());
         StartCoroutine(HideStartPoint());
 
@@ -167,9 +197,23 @@ public class GameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(1);
         traficLightMaterial.color = Color.red;
+        if (uiManager.prepareAction != null)
+            uiManager.prepareAction("Ready!");
         yield return new WaitForSeconds(1);
         traficLightMaterial.color = Color.yellow;
+        if (uiManager.prepareAction != null)
+            uiManager.prepareAction("Set!");
         yield return new WaitForSeconds(1);
         traficLightMaterial.color = Color.green;
+        if (uiManager.prepareAction != null)
+            uiManager.prepareAction("Go!");
+        yield return new WaitForSeconds(1);
+        if (uiManager.prepareAction != null)
+            uiManager.prepareAction("");
+
+        foreach (var car in otherCar)
+        {
+            car.GetComponent<Animator>().SetBool("start",true);
+        }
     }
 }
