@@ -65,6 +65,7 @@ public class GameManager : MonoBehaviour
         }
 
         playerCar.addBoosterAction = AddBooster;
+        playerCar.knockAction = SlowSpeed;
         uiManager.gameUI.playAction = () => { StartCoroutine(StartGame()); };
         uiManager.gameUI.pauseAction = PauseGame;
         uiManager.gameUI.resumeAction = ResumeGame;
